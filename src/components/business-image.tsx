@@ -17,7 +17,7 @@ export function CoverImage({
 }: {
   src?: string;
   alt?: string;
-  // Gradient that keeps text on top of the image legible.
+  // Gradient that keeps text on top of the image legible; "none" shows the photo as is.
   overlay?: string;
   // Where the placeholder label sits: "corner" (bottom-right) and "top" (top-right, below the header)
   // keep it clear of large banner text.
@@ -39,7 +39,7 @@ export function CoverImage({
       ) : (
         <ImagePlaceholder variant={variant} slot={slot} />
       )}
-      <div aria-hidden className={cn("absolute inset-0 -z-10 bg-gradient-to-t", overlay)} />
+      {overlay !== "none" && <div aria-hidden className={cn("absolute inset-0 -z-10 bg-gradient-to-t", overlay)} />}
     </>
   );
 }

@@ -65,7 +65,7 @@
     --steel: oklch(0.4 0 0); /* grey accent: focus rings, highlights */
     --warm: oklch(0.72 0.12 55); /* warm orange accents */
     --ink: oklch(0.17 0 0); /* dark panels, hero, footer */
-    --background: oklch(0.98 0 0); /* near-white page */
+    --background: oklch(0.955 0 0); /* light ash page */
     --foreground: oklch(0.18 0 0); /* near-black text */
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.18 0 0);
@@ -75,7 +75,7 @@
     --primary-foreground: oklch(0.99 0 0);
     --secondary: oklch(0.945 0 0);
     --secondary-foreground: oklch(0.18 0 0);
-    --muted: oklch(0.945 0 0);
+    --muted: oklch(0.925 0 0);
     --muted-foreground: oklch(0.46 0 0);
     --accent: oklch(0.945 0 0);
     --accent-foreground: oklch(0.18 0 0);
