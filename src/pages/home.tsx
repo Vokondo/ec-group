@@ -32,7 +32,7 @@ const FOUNDER_BIO =
   `and through Chanimbe Africa Foundation and Pedal with Enock, the group gives back to the communities that make it possible.`;
 
 // Home-page cards sit in a wider container than the rest of the site, like the reference's near-full-width cards.
-const cardContainer = "max-w-[88rem]";
+const cardContainer = "max-w-[88rem] px-6";
 
 
 export default function HomePage() {
@@ -58,7 +58,7 @@ export default function HomePage() {
 
       {/* The Shop: dark image card with a link list */}
       <Container className={cn(cardContainer, "mt-8 sm:mt-14")}>
-        <div className="relative isolate grid min-h-[28rem] items-center gap-10 overflow-hidden rounded-2xl p-7 pb-14 text-white ring-1 ring-white/10 sm:min-h-[36rem] sm:p-14 lg:min-h-[42rem] lg:grid-cols-2 lg:gap-20 lg:p-24">
+        <div className="relative isolate grid min-h-[28rem] items-center gap-10 overflow-hidden rounded-2xl p-6 pb-12 text-white ring-1 ring-white/10 sm:min-h-[36rem] sm:p-14 lg:min-h-[42rem] lg:grid-cols-2 lg:gap-20 lg:p-24">
           <CoverImage src={SERVICE_IMAGE} alt="" overlay="from-black/95 via-black/80 to-black/85" variant="corner" />
           <div>
             <MonoLabel>The Shop</MonoLabel>
@@ -198,7 +198,7 @@ function BusinessExplorer() {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
-      className="grid gap-10 rounded-2xl bg-black p-6 text-white sm:p-14 lg:min-h-[38rem] lg:grid-cols-2 lg:gap-24 lg:p-24"
+      className="grid gap-8 rounded-2xl bg-black p-5 text-white sm:gap-10 sm:p-14 lg:min-h-[38rem] lg:grid-cols-2 lg:gap-24 lg:p-24"
     >
       <ul role="tablist" aria-label="Businesses" className="self-center">
         {BUSINESSES.map((b) => {
@@ -212,7 +212,7 @@ function BusinessExplorer() {
                 aria-controls="business-details"
                 onClick={() => setActive(b.slug)}
                 className={cn(
-                  "relative flex w-full items-center justify-between gap-4 border-b border-white/20 py-4 text-left text-base transition-colors duration-500 sm:py-5 sm:text-lg",
+                  "relative flex w-full items-center justify-between gap-4 border-b border-white/20 py-3 text-left text-[15px] transition-colors duration-500 sm:py-5 sm:text-lg",
                   selected ? "text-white" : "text-white/60 hover:text-white",
                 )}
               >
