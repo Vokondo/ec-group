@@ -34,8 +34,6 @@ const FOUNDER_BIO =
 // Home-page cards sit in a wider container than the rest of the site, like the reference's near-full-width cards.
 const cardContainer = "max-w-[88rem]";
 
-// White card surface floating on the pale page, like the reference's cards.
-const whiteCard = "rounded-2xl border border-foreground/10 bg-card text-card-foreground";
 
 export default function HomePage() {
   usePageTitle();
@@ -61,7 +59,7 @@ export default function HomePage() {
       {/* The Shop: dark image card with a link list */}
       <Container className={cn(cardContainer, "mt-8 sm:mt-14")}>
         <div className="relative isolate grid min-h-[28rem] items-center gap-10 overflow-hidden rounded-2xl p-7 pb-14 text-white ring-1 ring-white/10 sm:min-h-[36rem] sm:p-14 lg:min-h-[42rem] lg:grid-cols-2 lg:gap-20 lg:p-24">
-          <CoverImage src={SERVICE_IMAGE} alt="" overlay="from-black/85 via-black/60 to-black/70" variant="corner" />
+          <CoverImage src={SERVICE_IMAGE} alt="" overlay="from-black/95 via-black/80 to-black/85" variant="corner" />
           <div>
             <MonoLabel>The Shop</MonoLabel>
             <h2 className="mt-4 text-[2.5rem] leading-[1.02] font-light tracking-tight sm:text-6xl lg:text-7xl">
@@ -90,24 +88,24 @@ export default function HomePage() {
 
       {/* Founder card: portrait on the left, details on the right */}
       <Container className={cn(cardContainer, "mt-8 sm:mt-14")}>
-        <div className={cn(whiteCard, "grid overflow-hidden lg:min-h-[42rem] lg:grid-cols-[1.1fr_1fr]")}>
+        <div className="grid overflow-hidden rounded-2xl bg-black text-white lg:min-h-[42rem] lg:grid-cols-[1.1fr_1fr]">
           <FounderPortrait className="aspect-[4/3] lg:aspect-auto" />
           {/* Name at the top, bio and actions at the bottom, as in the reference's text cards */}
           <div className="flex flex-col justify-between gap-12 p-7 sm:p-12 lg:p-14">
             <div>
               <MonoLabel>The founder</MonoLabel>
-              <h2 className="mt-4 text-3xl leading-[1.05] font-light tracking-tight text-black sm:text-4xl lg:text-5xl dark:text-white">
+              <h2 className="mt-4 text-3xl leading-[1.05] font-light tracking-tight text-white sm:text-4xl lg:text-5xl">
                 {SITE.founderName}
               </h2>
-              <p className="text-xs font-medium mt-2 text-muted-foreground">
+              <p className="text-xs font-medium mt-2 text-white/75">
                 Founder · {SITE.holdingName}
               </p>
             </div>
             <div>
-              <p className="text-base leading-relaxed font-light text-muted-foreground sm:text-lg">{FOUNDER_BIO}</p>
+              <p className="text-base leading-relaxed font-light text-white/85 sm:text-lg">{FOUNDER_BIO}</p>
               <div className="mt-8 flex flex-wrap gap-2 sm:gap-3">
                 <MonoLink to="/about">Read the story</MonoLink>
-                <MonoLink to="/holding" variant="outline-light">
+                <MonoLink to="/holding" variant="outline-dark">
                   Holding company
                 </MonoLink>
               </div>
@@ -173,7 +171,7 @@ function Hero() {
   );
 }
 
-// White card listing the businesses; selecting one shows its details on the right.
+// Black card listing the businesses; selecting one shows its details on the right.
 // How long each business stays selected before the explorer moves on.
 const ROTATE_MS = 5000;
 
@@ -200,7 +198,7 @@ function BusinessExplorer() {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
-      className={cn(whiteCard, "grid gap-10 p-6 sm:p-14 lg:min-h-[38rem] lg:grid-cols-2 lg:gap-24 lg:p-24")}
+      className="grid gap-10 rounded-2xl bg-black p-6 text-white sm:p-14 lg:min-h-[38rem] lg:grid-cols-2 lg:gap-24 lg:p-24"
     >
       <ul role="tablist" aria-label="Businesses" className="self-center">
         {BUSINESSES.map((b) => {
@@ -214,8 +212,8 @@ function BusinessExplorer() {
                 aria-controls="business-details"
                 onClick={() => setActive(b.slug)}
                 className={cn(
-                  "relative flex w-full items-center justify-between gap-4 border-b border-border py-4 text-left text-base transition-colors duration-500 sm:py-5 sm:text-lg",
-                  selected ? "text-foreground" : "text-foreground/60 hover:text-foreground",
+                  "relative flex w-full items-center justify-between gap-4 border-b border-white/20 py-4 text-left text-base transition-colors duration-500 sm:py-5 sm:text-lg",
+                  selected ? "text-white" : "text-white/60 hover:text-white",
                 )}
               >
                 {/* Active underline doubles as a progress bar that fills until the next business */}
@@ -223,7 +221,7 @@ function BusinessExplorer() {
                   <span
                     key={b.slug}
                     aria-hidden
-                    className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-foreground"
+                    className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-white"
                     style={
                       reducedMotion
                         ? undefined
@@ -266,7 +264,7 @@ function BusinessExplorer() {
         </div>
         <div className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3 lg:justify-end">
           <MonoLink to={`/businesses/${business.slug}`}>{business.name}</MonoLink>
-          <MonoLink to="/businesses" variant="outline-light">
+          <MonoLink to="/businesses" variant="outline-dark">
             All businesses
           </MonoLink>
         </div>
