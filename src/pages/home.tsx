@@ -89,7 +89,7 @@ export default function HomePage() {
       {/* Founder card: portrait on the left, details on the right */}
       <Container className={cn(cardContainer, "mt-8 sm:mt-14")}>
         <div className="grid overflow-hidden rounded-2xl bg-black text-white lg:min-h-[42rem] lg:grid-cols-[1.1fr_1fr]">
-          <FounderPortrait className="aspect-[4/3] lg:aspect-auto" />
+          <FounderPortrait className="aspect-square lg:aspect-auto" />
           {/* Name at the top, bio and actions at the bottom, as in the reference's text cards */}
           <div className="flex flex-col justify-between gap-12 p-7 sm:p-12 lg:p-14">
             <div>

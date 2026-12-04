@@ -13,6 +13,7 @@ export function CoverImage({
   overlay = "from-black/80 via-black/20 to-black/30",
   variant = "center",
   slot,
+  focus,
 }: {
   src?: string;
   alt?: string;
@@ -22,6 +23,8 @@ export function CoverImage({
   // keep it clear of large banner text.
   variant?: PlaceholderVariant;
   slot?: string;
+  // Which part of the photo to keep in view when it is cropped, e.g. "top" for portraits.
+  focus?: string;
 }) {
   return (
     <>
@@ -30,6 +33,7 @@ export function CoverImage({
           src={withBase(src)}
           alt={alt}
           loading="lazy"
+          style={focus ? { objectPosition: focus } : undefined}
           className="absolute inset-0 -z-20 size-full object-cover"
         />
       ) : (
