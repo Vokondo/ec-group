@@ -75,7 +75,7 @@ export function PageHero({
       <Container className="relative pt-12 pb-12 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
         {logo && <div className="mb-6">{logo}</div>}
         {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-        <h1 className="max-w-3xl text-3xl font-light tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
+        <h1 className="max-w-3xl text-2xl font-light tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
         {intro && <p className="mt-4 max-w-2xl text-sm text-white/70 sm:mt-5 sm:text-base">{intro}</p>}
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
       </Container>

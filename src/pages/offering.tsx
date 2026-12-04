@@ -63,7 +63,7 @@ export default function OfferingPage() {
               </h1>
               {price !== null && (
                 <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:mt-4">
-                  <p className="text-2xl leading-none font-light tracking-tight tabular-nums sm:text-[1.75rem]">{formatPrice(price)}</p>
+                  <p className="text-xl leading-none font-light tracking-tight tabular-nums sm:text-[1.75rem]">{formatPrice(price)}</p>
                   {previousPrice !== undefined && (
                     <p className="text-sm tabular-nums text-neutral-600">
                       <del>{formatPrice(previousPrice)}</del>

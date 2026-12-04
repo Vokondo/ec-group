@@ -43,10 +43,10 @@ export default function HomePage() {
       <Hero />
 
       {/* Statement */}
-      <section className="pt-16 pb-10 text-center sm:pt-24 sm:pb-14">
+      <section className="pt-12 pb-8 text-center sm:pt-24 sm:pb-14">
         <Container>
           <MonoLabel>Our businesses</MonoLabel>
-          <h2 className="mx-auto mt-4 max-w-xl text-2xl leading-tight font-light tracking-tight text-black sm:text-4xl dark:text-white">
+          <h2 className="mx-auto mt-4 max-w-xl text-xl leading-tight font-light tracking-tight text-black sm:text-4xl dark:text-white">
             Eight businesses and initiatives under one group.
           </h2>
         </Container>
@@ -62,7 +62,7 @@ export default function HomePage() {
           <CoverImage src={SERVICE_IMAGE} alt="" overlay="from-black/95 via-black/80 to-black/85" variant="corner" />
           <div>
             <MonoLabel>The Shop</MonoLabel>
-            <h2 className="mt-4 text-[2.5rem] leading-[1.02] font-light tracking-tight sm:text-6xl lg:text-7xl">
+            <h2 className="mt-4 text-[2rem] leading-[1.02] font-light tracking-tight sm:text-6xl lg:text-7xl">
               One place
               <br />
               for everything
@@ -94,7 +94,7 @@ export default function HomePage() {
           <div className="flex flex-col justify-between gap-12 p-7 sm:p-12 lg:p-14">
             <div>
               <MonoLabel>The founder</MonoLabel>
-              <h2 className="mt-4 text-3xl leading-[1.05] font-light tracking-tight text-white sm:text-4xl lg:text-5xl">
+              <h2 className="mt-4 text-2xl leading-[1.05] font-light tracking-tight text-white sm:text-4xl lg:text-5xl">
                 {SITE.founderName}
               </h2>
               <p className="text-xs font-medium mt-2 text-white/75">
@@ -115,9 +115,9 @@ export default function HomePage() {
       </Container>
 
       {/* Short statement */}
-      <section className="py-16 text-center sm:py-24">
+      <section className="py-12 text-center sm:py-24">
         <Container>
-          <p className="mx-auto max-w-md text-lg leading-snug font-light sm:text-2xl">
+          <p className="mx-auto max-w-md text-base leading-snug font-light sm:text-2xl">
             Where long-term vision meets real community impact.
           </p>
           <MonoLink to="/service-center/interest" variant="pill" className="mt-6 sm:mt-8">
@@ -127,9 +127,9 @@ export default function HomePage() {
       </section>
 
       {/* Closing band: a plain black band with a direct invitation */}
-      <section className="bg-black py-20 text-center text-white sm:py-28">
+      <section className="bg-black py-14 text-center text-white sm:py-28">
         <Container>
-          <h2 className="mx-auto max-w-2xl text-3xl font-light tracking-tight sm:text-5xl">Have an idea for working with us?</h2>
+          <h2 className="mx-auto max-w-2xl text-2xl font-light tracking-tight sm:text-5xl">Have an idea for working with us?</h2>
           <p className="mx-auto mt-4 max-w-xl text-white/70">
             Partnerships, stockists, sponsorship or simply a question: tell us what you have in mind and we will get back to you.
           </p>
@@ -149,8 +149,8 @@ function Hero() {
   return (
     <section className="relative isolate flex min-h-[70vh] items-end overflow-hidden text-white sm:min-h-[75vh]">
       <CoverImage src={HERO_IMAGE} alt="" overlay="from-ink via-ink/50 to-ink/70" variant="top" />
-      <Container className="grid gap-6 pt-16 pb-10 sm:pb-14 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16 lg:pb-16">
-        <h1 className="text-[2.6rem] leading-[1] font-light tracking-tight sm:text-6xl lg:text-7xl">
+      <Container className="grid gap-6 pt-12 pb-8 sm:pt-16 sm:pb-14 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16 lg:pb-16">
+        <h1 className="text-[2rem] leading-[1] font-light tracking-tight sm:text-6xl lg:text-7xl">
           Building a group
           <br />
           that grows
@@ -256,7 +256,7 @@ function BusinessExplorer() {
               <p className="text-xs font-medium rise-in text-white/70 [--rise-delay:200ms]">
                 {business.sector}
               </p>
-              <p className="rise-in mt-1 text-xl font-light tracking-tight [--rise-delay:320ms] sm:text-2xl">
+              <p className="rise-in mt-1 text-lg font-light tracking-tight [--rise-delay:320ms] sm:text-2xl">
                 {business.name}
               </p>
             </div>

@@ -17,7 +17,7 @@ export function CartDrawer() {
       <SheetContent side="right" showCloseButton={false} className="w-full gap-0 border-0 bg-background p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
         {/* Header */}
         <div className="flex items-start justify-between px-5 pt-6 pb-5 sm:px-6">
-          <SheetTitle className="text-3xl font-normal tracking-tight sm:text-4xl">
+          <SheetTitle className="text-2xl font-normal tracking-tight sm:text-4xl">
             Cart
             {count > 0 && <sup className="ml-1 align-super text-sm font-medium">{count}</sup>}
           </SheetTitle>

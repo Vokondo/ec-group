@@ -200,7 +200,7 @@ function OffersSection({ business, label, variant }: SectionProps & { variant: "
           <ol className="divide-y border-y">
             {offers.map((o) => (
               <li key={o.title} className="flex items-baseline gap-6 py-4">
-                <span className="text-base sm:text-lg">{o.title}</span>
+                <span className="text-[15px] sm:text-lg">{o.title}</span>
               </li>
             ))}
           </ol>
@@ -327,7 +327,7 @@ function StepsSection({ business, label, variant }: SectionProps & { variant: "c
         <ol className="mt-8 grid gap-8 sm:mt-10 sm:grid-cols-3 sm:gap-6">
           {business.steps.map((step, i) => (
             <li key={step.title} className="border-t border-foreground pt-5">
-              <span className="text-4xl font-light tracking-tight sm:text-6xl">{i + 1}</span>
+              <span className="text-3xl font-light tracking-tight sm:text-6xl">{i + 1}</span>
               <h3 className="mt-4 font-medium">{step.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{step.text}</p>
             </li>
@@ -544,7 +544,7 @@ function StatementSection({ business, variant }: { business: Business; variant: 
   if (!business.statement) return null;
   if (variant === "image")
     return (
-      <section className="relative isolate flex min-h-80 items-center overflow-hidden py-20 text-center text-white sm:min-h-[28rem]">
+      <section className="relative isolate flex min-h-80 items-center overflow-hidden py-14 text-center text-white sm:min-h-[28rem]">
         {/* Its own photo (statement.jpg), so it doesn't repeat the banner just above; falls back to the cover */}
         <CoverImage
           src={media(business.slug, "statement") ?? business.image}
@@ -553,14 +553,14 @@ function StatementSection({ business, variant }: { business: Business; variant: 
           overlay="from-black/70 via-black/50 to-black/60"
         />
         <Container>
-          <p className="mx-auto max-w-3xl text-2xl leading-tight font-light tracking-tight sm:text-5xl">{business.statement}</p>
+          <p className="mx-auto max-w-3xl text-xl leading-tight font-light tracking-tight sm:text-5xl">{business.statement}</p>
         </Container>
       </section>
     );
   return (
     <section className="pt-12 pb-4 text-center sm:py-24">
       <Container>
-        <p className="mx-auto max-w-3xl text-2xl leading-tight font-light tracking-tight sm:text-5xl">{business.statement}</p>
+        <p className="mx-auto max-w-3xl text-xl leading-tight font-light tracking-tight sm:text-5xl">{business.statement}</p>
       </Container>
     </section>
   );
@@ -574,7 +574,7 @@ function StatsSection({ business, label }: SectionProps) {
       <dl className={cn("mt-6 grid gap-6 border-t pt-6 sm:gap-8", business.stats.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
         {business.stats.map((stat) => (
           <div key={stat.label}>
-            <dt className="text-3xl font-light tracking-tight sm:text-5xl">{stat.value}</dt>
+            <dt className="text-2xl font-light tracking-tight sm:text-5xl">{stat.value}</dt>
             <dd className="mt-2 text-sm text-muted-foreground">{stat.label}</dd>
           </div>
         ))}
@@ -632,7 +632,7 @@ function ChecklistSection({ business, label }: SectionProps) {
       </div>
       <ul className="grid gap-x-8 sm:grid-cols-2">
         {business.checklist.items.map((item) => (
-          <li key={item} className="flex gap-3 border-b py-4 text-base sm:text-lg">
+          <li key={item} className="flex gap-3 border-b py-4 text-[15px] sm:text-lg">
             <Bullet className="mt-2 sm:mt-2.5" />
             {item}
           </li>

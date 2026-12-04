@@ -14,7 +14,7 @@ export type MonoVariant = keyof typeof VARIANTS;
 // Shared by MonoLink and by real <button>s (e.g. form submits) so both look the same.
 export const monoButtonClass = (variant: MonoVariant = "solid", className?: string) =>
   cn(
-    "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition disabled:pointer-events-none disabled:opacity-50 sm:px-5",
+    "inline-flex h-9 items-center justify-center gap-2 rounded-md border px-3.5 text-[13px] font-medium sm:h-10 sm:text-sm transition disabled:pointer-events-none disabled:opacity-50 sm:px-5",
     VARIANTS[variant],
     className,
   );

@@ -52,7 +52,7 @@ export default function BusinessDetailPage() {
           <p className="text-xs font-medium text-white/70">{business.sector}</p>
           <h1 className="mt-2 text-[1.75rem] leading-tight font-light tracking-tight sm:text-5xl lg:text-6xl">{business.name}</h1>
           {business.tagline && <p className="mt-2 text-sm font-medium text-white/70 sm:text-base">{business.tagline}</p>}
-          <p className="mt-4 max-w-2xl text-base text-white/80 sm:mt-5 sm:text-lg">{business.summary}</p>
+          <p className="mt-4 max-w-2xl text-[15px] text-white/80 sm:mt-5 sm:text-lg">{business.summary}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <MonoLink to={business.cta.to}>{business.cta.label}</MonoLink>
             {business.secondaryCta && (

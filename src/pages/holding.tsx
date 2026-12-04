@@ -42,7 +42,7 @@ export default function HoldingPage() {
         <Container className="grid gap-8 lg:gap-12 lg:grid-cols-2">
           <div>
             <Eyebrow>Who we are</Eyebrow>
-            <h2 className="mt-3 text-2xl font-light tracking-tight sm:text-3xl">Corporate background and objectives</h2>
+            <h2 className="mt-3 text-xl font-light tracking-tight sm:text-3xl">Corporate background and objectives</h2>
           </div>
           <div className="space-y-3 text-sm text-muted-foreground sm:space-y-4 sm:text-base">
             <p>
@@ -129,7 +129,7 @@ export default function HoldingPage() {
         <Container className="grid gap-8 lg:gap-12 lg:grid-cols-2">
           <div>
             <Eyebrow>Strategic areas of interest</Eyebrow>
-            <h2 className="mt-3 text-2xl font-light tracking-tight sm:text-3xl">Sectors we plan to grow in</h2>
+            <h2 className="mt-3 text-xl font-light tracking-tight sm:text-3xl">Sectors we plan to grow in</h2>
             <p className="mt-5 text-white/70">
               We welcome conversations with partners, investors and institutions who share these interests.
             </p>

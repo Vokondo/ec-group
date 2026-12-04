@@ -37,7 +37,7 @@ export default function AboutPage() {
           <FounderPortrait className="aspect-square rounded-2xl" />
           <div>
             <Eyebrow>Biography</Eyebrow>
-            <h2 className="mt-3 text-2xl font-light tracking-tight sm:text-3xl">An entrepreneur from the Central Region</h2>
+            <h2 className="mt-3 text-xl font-light tracking-tight sm:text-3xl">An entrepreneur from the Central Region</h2>
             <div className="mt-4 space-y-3 text-sm text-muted-foreground sm:mt-6 sm:space-y-4 sm:text-base">
               <p>
                 {SITE.founderName} is an entrepreneur based in the Central Region of Ghana, whose work starts from a
@@ -94,7 +94,7 @@ export default function AboutPage() {
         <Container className="grid gap-8 lg:gap-12 lg:grid-cols-2">
           <div>
             <Eyebrow>Leadership & community</Eyebrow>
-            <h2 className="mt-3 text-2xl font-light tracking-tight sm:text-3xl">Business interests and areas of involvement</h2>
+            <h2 className="mt-3 text-xl font-light tracking-tight sm:text-3xl">Business interests and areas of involvement</h2>
             <p className="mt-5 text-white/70">
               Beyond business, {SITE.founderName} is committed to education and community development, most visibly
               through Chanimbe Africa Foundation. Each of the businesses listed here is part of {SITE.holdingName} and

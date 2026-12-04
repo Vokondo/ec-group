@@ -256,7 +256,7 @@ export function OfferingCarousel({ title, offerings }: { title: string; offering
   return (
     <section>
       <div className="flex items-end justify-between gap-4">
-        <h2 className="text-2xl font-light tracking-tight sm:text-3xl">{title}</h2>
+        <h2 className="text-xl font-light tracking-tight sm:text-3xl">{title}</h2>
         <div className="flex gap-2">
           <button type="button" onClick={() => scroll(-1)} aria-label="Scroll back" className={pillClass("outline", "sm", "size-10 px-0")}>
             <ArrowLeftIcon />
