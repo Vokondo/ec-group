@@ -593,7 +593,8 @@ export const KIND_LABELS: Record<OfferingKind, string> = {
 };
 
 export const CATALOG: Offering[] = [
-  { id: "bb-minoxidil", business: "barbering-shop", kind: "product", name: "Kirkland Minoxidil", description: "Kirkland Signature Minoxidil topical solution, 5%.", category: "Grooming", price: 100, status: "available" },
+  { id: "bb-minoxidil", business: "barbering-shop", kind: "product", name: "Kirkland Minoxidil", description: "Kirkland Signature Minoxidil topical solution, 5%. Sold by the bottle or by the box.", category: "Grooming", price: 100, status: "available",
+    options: [{ id: "bottle", label: "Bottle", price: 100 }, { id: "box", label: "Box", price: 550 }] },
   { id: "bb-winning-star", business: "barbering-shop", kind: "product", name: "Winning Star Hair Clipper", description: "Winning Star ST-5640 hair clipper in a metallic finish with a digital display.", category: "Grooming", price: 200, status: "available" },
   { id: "ec-unlimited", business: "enock-chanimbe", kind: "product", name: "Unlimited T-shirt", description: "White crew-neck T-shirt with a black and red Unlimited graphic.", category: "Fashion", price: 100, status: "available" },
   { id: "ec-logo-tee", business: "enock-chanimbe", kind: "product", name: "EC Logo T-shirt", description: "White crew-neck T-shirt with the black circular EC logo on the chest.", category: "Fashion", price: 100, status: "available" },
@@ -618,16 +619,20 @@ export const CATALOG: Offering[] = [
 // Product photos added as src/media/<business-slug>/<offering-id>.jpg replace the defaults above.
 for (const o of CATALOG) {
   o.image = media(o.business, o.id) ?? o.image;
+  const isBook = o.id === "ec-book";
   const hasApparelViews = o.business === "enock-chanimbe" && o.name.includes("T-shirt") && !!media(o.business, `${o.id}-detail`);
-  const views = [
-    { slot: "angle", label: hasApparelViews ? "Model, front" : "Alternate view" },
-    { slot: "detail", label: hasApparelViews ? "Model, alternate angle" : "Detail" },
-  ].flatMap(({ slot, label }) => {
+  const viewLabels = isBook
+    ? { spine: "Spine view", side: "Page edge", angle: "Back cover" }
+    : o.id === "gf-pumpkin-seeds"
+      ? { angle: "High angle", detail: "Close-up" }
+      : { angle: hasApparelViews ? "Model, front" : "Alternate view", detail: hasApparelViews ? "Model, alternate angle" : "Detail" };
+  const views = Object.entries(viewLabels).flatMap(([slot, label]) => {
     const src = media(o.business, `${o.id}-${slot}`);
     return src ? [{ src, label }] : [];
   });
+  const mainLabel = isBook ? "Front cover" : hasApparelViews ? "3D garment overview" : "Overview";
   if (views.length) o.gallery = [
-    ...(o.gallery ?? (o.image ? [{ src: o.image, label: hasApparelViews ? "3D garment overview" : "Overview" }] : [])),
+    ...(o.gallery ?? (o.image ? [{ src: o.image, label: mainLabel }] : [])),
     ...views,
   ];
 }
