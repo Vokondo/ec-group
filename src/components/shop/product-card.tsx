@@ -18,9 +18,9 @@ export function ProductCard({ offering, className }: { offering: Offering; class
   const isBooking = action.label === "Book appointment";
 
   return (
-    // Taller on phones so the photo keeps its space next to the text.
-    <article className={cn("flex aspect-[4/5] w-full min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-1.5 dark:bg-card text-neutral-950 sm:aspect-square sm:p-2", className)}>
-      <Link to={offeringPath(offering)} className="block min-h-0 flex-1 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2" aria-label={offering.name}>
+    // Taller on phones so the photo keeps its space next to the text; from tablet up the photo is square.
+    <article className={cn("flex aspect-[4/5] w-full min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-1.5 dark:bg-card text-neutral-950 sm:aspect-auto sm:p-2", className)}>
+      <Link to={offeringPath(offering)} className="block min-h-0 flex-1 rounded-sm sm:aspect-square sm:flex-none focus-visible:outline-2 focus-visible:outline-offset-2" aria-label={offering.name}>
         <ProductImage src={offeringImage(offering)} alt="" zoom={false} className="h-full rounded-sm bg-neutral-100" />
       </Link>
 

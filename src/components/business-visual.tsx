@@ -36,8 +36,9 @@ export function BusinessGrid({ businesses }: { businesses: Business[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <BusinessTile business={featured} large className="min-h-60 sm:col-span-2 sm:min-h-72" />
+      {/* On two columns the last tile fills its row; on three it sits beside the others. */}
       {rest.map((b, i) => (
-        <BusinessTile key={b.slug} business={b} className={i === rest.length - 1 ? "lg:col-span-2" : undefined} />
+        <BusinessTile key={b.slug} business={b} className={i === rest.length - 1 && rest.length % 2 === 1 ? "sm:col-span-2 lg:col-span-1" : undefined} />
       ))}
     </div>
   );
