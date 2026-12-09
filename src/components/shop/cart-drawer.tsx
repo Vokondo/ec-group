@@ -9,7 +9,7 @@ import { useShop } from "@/components/shop/use-shop";
 // Slide-out cart, opened from the header or whenever something is added.
 export function CartDrawer() {
   const { lines, count, total, setQty, isOpen, setOpen, addToCart } = useShop();
-  const suggestions = CATALOG.filter((o) => isPurchasable(o) && !lines.some((l) => l.id === o.id)).slice(0, 6);
+  const suggestions = CATALOG.filter((o) => isPurchasable(o) && !lines.some((l) => l.id.split("~")[0] === o.id)).slice(0, 6);
   const close = () => setOpen(false);
 
   return (

@@ -581,6 +581,8 @@ export type Offering = {
   // Test-only price so the checkout can be tried end to end. Purchasable while "proposed" and
   // labelled "Sample price". Remove `sample` and set status "available" once the real price is set.
   sample?: boolean;
+  // Sizes sold under one listing, e.g. a pack and a box. `price` is the lowest option's price.
+  options?: { id: string; label: string; price: number }[];
 };
 
 export const KIND_LABELS: Record<OfferingKind, string> = {
@@ -604,6 +606,13 @@ export const CATALOG: Offering[] = [
   { id: "ec-blue-star", business: "enock-chanimbe", kind: "product", name: "Blue Star Graphic T-shirt", description: "White T-shirt with a blue masked portrait on the front and a blue star graphic on the back.", category: "Fashion", price: 100, status: "available" },
   { id: "br-triban-bike", business: "bicycle-run", kind: "product", name: "Triban Bicycle", description: "White Triban bicycle with drop handlebars, black wheels and mudguards.", category: "Cycling", price: 3000, status: "available" },
   { id: "cos-body-wash", business: "cosmetics", kind: "product", name: "Degree Body Wash", description: "Degree Cosmetics body wash in the white bottle with the red and white Fresh Skin label.", category: "Beauty", price: 40, status: "available" },
+  { id: "ec-book", business: "enock-chanimbe", kind: "product", name: "The 6th Sense: Awakening of the Subconscious Mind", subtitle: "Revised Edition", description: "The 6th Sense: Awakening of the Subconscious Mind, revised edition.", category: "Books", price: 100, status: "available" },
+  {
+    id: "gf-pumpkin-seeds", business: "green-foods", kind: "product", name: "Pumpkin Seeds",
+    description: "Pumpkin seeds from Chanimbe Foods, sold by the pack or by the box for families, shops and bulk orders.",
+    category: "Food", price: 60, status: "available",
+    options: [{ id: "pack", label: "Pack", price: 60 }, { id: "box", label: "Box", price: 1200 }],
+  },
 ];
 
 // Product photos added as src/media/<business-slug>/<offering-id>.jpg replace the defaults above.

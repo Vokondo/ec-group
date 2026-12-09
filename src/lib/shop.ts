@@ -19,7 +19,8 @@ export const pillClass = (variant: keyof typeof PILL = "solid", size: "sm" | "md
     className,
   );
 
-export const findOffering = (id: string | undefined) => CATALOG.find((o) => o.id === id);
+// Cart lines for a size option use "<offering id>~<option id>"; this finds the offering either way.
+export const findOffering = (id: string | undefined) => CATALOG.find((o) => o.id === id?.split("~")[0]);
 
 export const isPurchasable = (o: Offering) => o.kind === "product" && o.price !== null && (o.status === "available" || !!o.sample);
 export const isBookable = (o: Offering) => o.kind === "service" && o.business === "barbering-shop";

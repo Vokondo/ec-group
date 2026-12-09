@@ -22,6 +22,7 @@ export default function OfferingPage() {
   const offering = findOffering(id);
   usePageTitle(offering?.name ?? "Not found");
   const [selection, setSelection] = useState<{ id: string; index: number }>();
+  const [choice, setChoice] = useState<{ id: string; option: string }>();
   const { addToCart, buyNow, inCart } = useShop();
   if (!offering) return <NotFoundPage />;
 
@@ -31,7 +32,9 @@ export default function OfferingPage() {
   const current = photos[photo];
   const purchasable = isPurchasable(offering);
   const action = offeringAction(offering);
-  const { price, compareAtPrice, rating } = offering;
+  const option = offering.options?.find((o) => choice?.id === offering.id && o.id === choice.option) ?? offering.options?.[0];
+  const { compareAtPrice, rating } = offering;
+  const price = option?.price ?? offering.price;
   const previousPrice = price !== null && compareAtPrice !== undefined && compareAtPrice > price ? compareAtPrice : undefined;
   const related = CATALOG.filter((item) => item.id !== offering.id && (item.business === offering.business || item.kind === offering.kind)).slice(0, 8);
 
@@ -123,12 +126,34 @@ export default function OfferingPage() {
                 <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-neutral-700 sm:text-[15px]">{offering.description}</p>
               </section>
 
+              {offering.options && (
+                <fieldset className="mt-6">
+                  <legend className="text-xs font-medium">Size</legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {offering.options.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        aria-pressed={o.id === option?.id}
+                        onClick={() => setChoice({ id: offering.id, option: o.id })}
+                        className={cn(
+                          "rounded-md border px-4 py-2 text-left text-sm transition",
+                          o.id === option?.id ? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-neutral-950" : "border-neutral-300 hover:border-neutral-500",
+                        )}
+                      >
+                        {o.label} <span className="tabular-nums opacity-70">· {formatPrice(o.price)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
               <div className={cn("mt-7 grid gap-3 sm:mt-9", purchasable ? "grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)]" : "sm:flex")}>
                 {purchasable ? (
                   <>
-                    <button type="button" onClick={() => buyNow(offering)} className={PRIMARY}>Buy now</button>
-                    <button type="button" onClick={() => addToCart(offering)} className={SECONDARY}>
-                      {inCart(offering) ? "Add another to cart" : "Add to cart"}
+                    <button type="button" onClick={() => buyNow(offering, 1, option)} className={PRIMARY}>Buy now</button>
+                    <button type="button" onClick={() => addToCart(offering, 1, option)} className={SECONDARY}>
+                      {inCart(offering, option) ? "Add another to cart" : "Add to cart"}
                     </button>
                   </>
                 ) : (

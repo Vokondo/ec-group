@@ -34,11 +34,16 @@ export function ProductCard({ offering, className }: { offering: Offering; class
 
       <div className="mt-1.5 flex items-end justify-between gap-1 border-t border-neutral-200 px-1 pt-1.5 pb-0.5 sm:mt-2 sm:flex-wrap sm:px-2 sm:pt-2 sm:pb-1">
         <div className="min-w-0">
-          {offering.price !== null && <p className="text-sm font-light tracking-tight tabular-nums sm:text-xl">{formatPrice(offering.price)}</p>}
+          {offering.price !== null && <p className="text-sm font-light tracking-tight tabular-nums sm:text-xl">{offering.options && offering.options.length > 1 && "From "}{formatPrice(offering.price)}</p>}
           {offering.sample && <p className="text-[10px] text-neutral-600 sm:text-xs">Sample price</p>}
           {offering.status !== "available" && !offering.sample && <p className="text-[10px] text-neutral-600 sm:text-xs">Coming soon</p>}
         </div>
-        {purchasable ? (
+        {purchasable && offering.options ? (
+          // Sold in sizes: the size is picked on the product page.
+          <Link to={offeringPath(offering)} aria-label={`Choose a size of ${offering.name}`} className={cn(primaryAction, "ml-auto shrink-0", iconAction)}>
+            <ShoppingCartIcon aria-hidden="true" className="size-4 sm:size-5" />
+          </Link>
+        ) : purchasable ? (
           <button
             type="button"
             onClick={() => buyNow(offering)}

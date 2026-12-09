@@ -47,7 +47,7 @@ const STEPS: { id: Step; label: string }[] = [
 ];
 
 const EMPTY_DETAILS: Details = { name: "", phone: "", email: "", fulfilment: "delivery", address: "", notes: "" };
-const isSample = (id: string) => CATALOG.some((o) => o.id === id && o.sample);
+const isSample = (id: string) => CATALOG.some((o) => o.id === id.split("~")[0] && o.sample);
 
 export function Checkout() {
   const { lines, total, setQty, clear } = useCart();
