@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart, type CartLine } from "@/components/cart-provider";
 
-type Step = "cart" | "details" | "payment";
+type Step = "cart" | "details";
 type Fulfilment = "delivery" | "pickup";
 
 type Details = { name: string; phone: string; email: string; fulfilment: Fulfilment; address: string; notes: string };
@@ -37,11 +37,12 @@ type Placed = {
 
 const STEPS: { id: Step; label: string }[] = [
   { id: "cart", label: "Cart" },
-  { id: "details", label: "Details" },
-  { id: "payment", label: "Payment" },
+  { id: "details", label: "Details and payment" },
 ];
 
 const EMPTY_DETAILS: Details = { name: "", phone: "", email: "", fulfilment: "delivery", address: "", notes: "" };
+const PAY_BUTTON =
+  "inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50";
 const isSample = (id: string) => CATALOG.some((o) => o.id === id.split("~")[0] && o.sample);
 
 export function Checkout() {
@@ -95,13 +96,10 @@ export function Checkout() {
         <div className="min-w-0">
           {step === "cart" && <CartStep lines={lines} setQty={setQty} total={total} onNext={() => go("details")} />}
           {step === "details" && (
-            <DetailsStep details={details} onChange={setDetails} onBack={() => go("cart")} onNext={() => go("payment")} />
-          )}
-          {step === "payment" && (
-            <PaymentStep details={details} lines={lines} total={total} onBack={() => go("details")} onPlaced={onPlaced} />
+            <DetailsStep details={details} onChange={setDetails} lines={lines} total={total} onBack={() => go("cart")} onPlaced={onPlaced} />
           )}
         </div>
-        <Summary lines={lines} total={total} details={step === "payment" ? details : undefined} fulfilment={step === "details" ? details.fulfilment : undefined} editable={step !== "cart"} onEdit={go} />
+        <Summary lines={lines} total={total} fulfilment={step === "details" ? details.fulfilment : undefined} editable={step !== "cart"} onEdit={() => go("cart")} />
       </div>
     </div>
   );
@@ -225,27 +223,84 @@ function CartStep({
   );
 }
 
-// ——— Step 2: customer details ———
+// ——— Step 2: customer details and payment ———
 
 function DetailsStep({
   details,
   onChange,
+  lines,
+  total,
   onBack,
-  onNext,
+  onPlaced,
 }: {
   details: Details;
   onChange: (d: Details) => void;
+  lines: CartLine[];
+  total: number;
   onBack: () => void;
-  onNext: () => void;
+  onPlaced: (p: Placed) => void;
 }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const set = (key: keyof Details) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     onChange({ ...details, [key]: e.target.value });
+
+  const order = (reference: string, payment: Record<string, unknown>) => ({
+    ...details,
+    address: details.fulfilment === "delivery" ? details.address : "",
+    items: lines.map(({ id, name, business, price, qty }) => ({ id, name, business, price, qty, sample: isSample(id) || undefined })),
+    total,
+    currency: PAYMENT.currency,
+    reference,
+    ...payment,
+  });
+
+  async function payOnline() {
+    setError(null);
+    setBusy(true);
+    const reference = newReference("order");
+    try {
+      const result = await payWithPaystack({
+        email: details.email,
+        amount: total,
+        reference,
+        name: details.name,
+        phone: details.phone,
+        metadata: {
+          custom_fields: [
+            { display_name: "Items", variable_name: "items", value: lines.map((l) => `${l.qty} × ${l.name}`).join(", ") },
+            { display_name: "Fulfilment", variable_name: "fulfilment", value: details.fulfilment },
+          ],
+        },
+      });
+      if (result.status === "cancelled") {
+        setError("Payment was cancelled. Your cart is saved, so you can try again.");
+        setBusy(false);
+        return;
+      }
+      // Payment went through: always show the confirmation, even if notifying the team fails.
+      let warning: string | undefined;
+      try {
+        await submitRequest(
+          "order",
+          order(reference, { paymentMethod: "paystack", paymentStatus: "paid", paystackReference: result.reference, paystackTransactionId: result.transactionId }),
+          reference,
+        );
+      } catch {
+        warning = "Your payment went through, but we couldn't send your order details. Please contact us with your order reference.";
+      }
+      onPlaced({ reference, lines, total, details, warning });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setBusy(false);
+    }
+  }
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onNext();
+        if (paystackEnabled && !busy) payOnline();
       }}
       className="space-y-7 rounded-lg border bg-card p-5 sm:p-8"
     >
@@ -323,125 +378,33 @@ function DetailsStep({
         </div>
       </section>
 
-      <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center justify-center gap-2 text-sm underline-offset-4 hover:underline">
-          Back to cart
-        </button>
-        <button type="submit" className="min-h-11 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-          Continue to payment
-        </button>
-      </div>
-    </form>
-  );
-}
-
-// ——— Step 3: payment ———
-
-function PaymentStep({
-  details,
-  lines,
-  total,
-  onBack,
-  onPlaced,
-}: {
-  details: Details;
-  lines: CartLine[];
-  total: number;
-  onBack: () => void;
-  onPlaced: (p: Placed) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const order = (reference: string, payment: Record<string, unknown>) => ({
-    ...details,
-    address: details.fulfilment === "delivery" ? details.address : "",
-    items: lines.map(({ id, name, business, price, qty }) => ({ id, name, business, price, qty, sample: isSample(id) || undefined })),
-    total,
-    currency: PAYMENT.currency,
-    reference,
-    ...payment,
-  });
-
-  async function payOnline() {
-    setError(null);
-    setBusy(true);
-    const reference = newReference("order");
-    try {
-      const result = await payWithPaystack({
-        email: details.email,
-        amount: total,
-        reference,
-        name: details.name,
-        phone: details.phone,
-        metadata: {
-          custom_fields: [
-            { display_name: "Items", variable_name: "items", value: lines.map((l) => `${l.qty} × ${l.name}`).join(", ") },
-            { display_name: "Fulfilment", variable_name: "fulfilment", value: details.fulfilment },
-          ],
-        },
-      });
-      if (result.status === "cancelled") {
-        setError("Payment was cancelled. Your cart is saved, so you can try again.");
-        setBusy(false);
-        return;
-      }
-      // Payment went through: always show the confirmation, even if notifying the team fails.
-      let warning: string | undefined;
-      try {
-        await submitRequest(
-          "order",
-          order(reference, { paymentMethod: "paystack", paymentStatus: "paid", paystackReference: result.reference, paystackTransactionId: result.transactionId }),
-          reference,
-        );
-      } catch {
-        warning = "Your payment went through, but we couldn't send your order details. Please contact us with your order reference.";
-      }
-      onPlaced({ reference, lines, total, details, warning });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section>
-      <h2 className="text-xl font-light tracking-tight sm:text-2xl">Payment</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Amount to pay: <strong className="text-foreground">{formatPrice(total)}</strong>
-      </p>
-
       {/* Every order is paid through Paystack: Mobile Money or card, confirmed instantly. */}
-      <div className="mt-6 rounded-2xl border bg-card p-5 sm:p-6">
-        {paystackEnabled ? (
-          <>
-            <p className="flex items-start gap-3 text-sm text-muted-foreground">
-              <LockIcon className="mt-0.5 size-4 shrink-0 text-foreground" />
-              You'll pay in Paystack's secure window with Mobile Money (MTN, Telecel, AirtelTigo) or card. Approve the
-              prompt on your phone for Mobile Money, or enter your card details. We never see your PIN or card number.
-            </p>
-            {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
-            <button type="button" onClick={payOnline} disabled={busy} className={pillClass("solid", "lg", "mt-5 w-full")}>
+      <div className="border-t pt-5">
+        {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
+        {!paystackEnabled && (
+          <p className="mb-4 text-sm text-muted-foreground">Online payment is coming soon. Contact us to order.</p>
+        )}
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <button type="button" onClick={onBack} disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 text-sm underline-offset-4 hover:underline disabled:opacity-50">
+            Back to cart
+          </button>
+          {paystackEnabled ? (
+            <button type="submit" disabled={busy} className={PAY_BUTTON}>
               {busy ? "Waiting for payment…" : `Pay ${formatPrice(total)}`}
             </button>
-          </>
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">
-              Online payment is being set up and will be available shortly. To order now, contact us with the items in
-              your cart and we'll arrange payment.
-            </p>
-            <Link to="/contact?topic=Shop%20order" className={pillClass("solid", "lg", "mt-5 w-full")}>
+          ) : (
+            <Link to="/contact?topic=Shop%20order" className={PAY_BUTTON}>
               Contact us to order
             </Link>
-          </>
+          )}
+        </div>
+        {paystackEnabled && (
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground sm:justify-end">
+            <LockIcon className="size-3" /> Mobile Money or card, secured by Paystack
+          </p>
         )}
       </div>
-
-      <button type="button" onClick={onBack} disabled={busy} className={pillClass("outline", "lg", "mt-6")}>
-        Back to details
-      </button>
-    </section>
+    </form>
   );
 }
 
@@ -497,17 +460,15 @@ function Confirmation({ placed }: { placed: Placed }) {
 function Summary({
   lines,
   total,
-  details,
   fulfilment,
   editable,
   onEdit,
 }: {
   lines: CartLine[];
   total: number;
-  details?: Details;
   fulfilment?: Fulfilment;
   editable: boolean;
-  onEdit: (s: Step) => void;
+  onEdit: () => void;
 }) {
   const count = lines.reduce((n, l) => n + l.qty, 0);
   return (
@@ -515,7 +476,7 @@ function Summary({
       <div className="flex items-baseline justify-between gap-3 border-b pb-4">
         <h2 id="checkout-summary-title" className="text-lg font-semibold tracking-tight">Order summary</h2>
         {editable && (
-          <button type="button" onClick={() => onEdit("cart")} className="shrink-0 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+          <button type="button" onClick={onEdit} className="shrink-0 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
             Edit cart
           </button>
         )}
@@ -539,7 +500,7 @@ function Summary({
           </span>
           <span>{formatPrice(total)}</span>
         </div>
-        {(fulfilment ?? details?.fulfilment) !== "pickup" && (
+        {fulfilment !== "pickup" && (
           <div className="flex justify-between gap-3 text-muted-foreground">
             <span>Delivery</span>
             <span>Agreed by phone</span>
@@ -550,21 +511,6 @@ function Summary({
           <span>{formatPrice(total)}</span>
         </div>
       </div>
-      {details && (
-        <div className="mt-5 space-y-1 border-t pt-4 text-sm wrap-break-word">
-          <div className="flex items-center justify-between">
-            <p className="font-medium">{details.fulfilment === "delivery" ? "Deliver to" : "Pickup by"}</p>
-            <button type="button" onClick={() => onEdit("details")} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              Edit
-            </button>
-          </div>
-          <p className="text-muted-foreground">{details.name}</p>
-          <p className="text-muted-foreground">
-            {details.phone} · {details.email}
-          </p>
-          {details.fulfilment === "delivery" && <p className="whitespace-pre-line text-muted-foreground">{details.address}</p>}
-        </div>
-      )}
     </aside>
   );
 }
