@@ -17,7 +17,7 @@ export async function payWithPaystack(options: {
   phone: string;
   metadata?: Record<string, unknown>;
 }): Promise<PaystackResult> {
-  if (!PAYMENT.paystackPublicKey) throw new Error("Online payment is not set up yet. Please use Mobile Money transfer.");
+  if (!PAYMENT.paystackPublicKey) throw new Error("Online payment is not set up yet. Please contact us to order.");
   const { default: PaystackPop } = await import("@paystack/inline-js");
   const [firstName, ...rest] = options.name.trim().split(/\s+/);
 

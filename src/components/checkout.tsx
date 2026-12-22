@@ -3,14 +3,11 @@ import { Link } from "react-router";
 import {
   CheckCircle2Icon,
   CheckIcon,
-  ClockIcon,
-  CreditCardIcon,
   LockIcon,
   MinusIcon,
   PackageIcon,
   PlusIcon,
   ShoppingBagIcon,
-  SmartphoneIcon,
   Trash2Icon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -26,13 +23,11 @@ import { useCart, type CartLine } from "@/components/cart-provider";
 
 type Step = "cart" | "details" | "payment";
 type Fulfilment = "delivery" | "pickup";
-type Method = "paystack" | "momo";
 
 type Details = { name: string; phone: string; email: string; fulfilment: Fulfilment; address: string; notes: string };
 
 type Placed = {
   reference: string;
-  method: Method;
   lines: CartLine[];
   total: number;
   details: Details;
@@ -355,8 +350,6 @@ function PaymentStep({
   onBack: () => void;
   onPlaced: (p: Placed) => void;
 }) {
-  const [method, setMethod] = useState<Method>(paystackEnabled ? "paystack" : "momo");
-  const [transactionId, setTransactionId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -404,25 +397,7 @@ function PaymentStep({
       } catch {
         warning = "Your payment went through, but we couldn't send your order details. Please contact us with your order reference.";
       }
-      onPlaced({ reference, method: "paystack", lines, total, details, warning });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setBusy(false);
-    }
-  }
-
-  async function submitMomo(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setBusy(true);
-    const reference = newReference("order");
-    try {
-      await submitRequest(
-        "order",
-        order(reference, { paymentMethod: "momo-transfer", paymentStatus: "awaiting verification", transactionId: transactionId.trim() }),
-        reference,
-      );
-      onPlaced({ reference, method: "momo", lines, total, details });
+      onPlaced({ reference, lines, total, details, warning });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
@@ -436,73 +411,32 @@ function PaymentStep({
         Amount to pay: <strong className="text-foreground">{formatPrice(total)}</strong>
       </p>
 
-      <div role="radiogroup" aria-label="Payment method" className="mt-5 grid gap-3 sm:grid-cols-2">
-        {paystackEnabled && (
-          <Choice
-            name="method"
-            checked={method === "paystack"}
-            onSelect={() => setMethod("paystack")}
-            icon={<CreditCardIcon className="size-5" />}
-            title="Pay online"
-            text="Mobile Money (MTN, Telecel, AirtelTigo) or card. Confirmed instantly."
-            badge="Recommended"
-          />
+      {/* Every order is paid through Paystack: Mobile Money or card, confirmed instantly. */}
+      <div className="mt-6 rounded-2xl border bg-card p-5 sm:p-6">
+        {paystackEnabled ? (
+          <>
+            <p className="flex items-start gap-3 text-sm text-muted-foreground">
+              <LockIcon className="mt-0.5 size-4 shrink-0 text-foreground" />
+              You'll pay in Paystack's secure window with Mobile Money (MTN, Telecel, AirtelTigo) or card. Approve the
+              prompt on your phone for Mobile Money, or enter your card details. We never see your PIN or card number.
+            </p>
+            {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+            <button type="button" onClick={payOnline} disabled={busy} className={pillClass("solid", "lg", "mt-5 w-full")}>
+              {busy ? "Waiting for payment…" : `Pay ${formatPrice(total)}`}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Online payment is being set up and will be available shortly. To order now, contact us with the items in
+              your cart and we'll arrange payment.
+            </p>
+            <Link to="/contact?topic=Shop%20order" className={pillClass("solid", "lg", "mt-5 w-full")}>
+              Contact us to order
+            </Link>
+          </>
         )}
-        <Choice
-          name="method"
-          checked={method === "momo"}
-          onSelect={() => setMethod("momo")}
-          icon={<SmartphoneIcon className="size-5" />}
-          title="Mobile Money transfer"
-          text="Send money yourself, then enter the transaction ID. Confirmed after we check it."
-        />
       </div>
-
-      {method === "paystack" ? (
-        <div className="mt-6 rounded-2xl border bg-card p-5 sm:p-6">
-          <p className="flex items-start gap-3 text-sm text-muted-foreground">
-            <LockIcon className="mt-0.5 size-4 shrink-0 text-foreground" />
-            You'll pay in Paystack's secure window. Approve the prompt on your phone for Mobile Money, or enter your card
-            details. We never see your PIN or card number.
-          </p>
-          {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
-          <button type="button" onClick={payOnline} disabled={busy} className={pillClass("solid", "lg", "mt-5 w-full")}>
-            {busy ? "Waiting for payment…" : `Pay ${formatPrice(total)}`}
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={submitMomo} className="mt-6 space-y-5">
-          <div className="rounded-2xl bg-ink p-5 text-white sm:p-6">
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-white/80">
-              <li>Open your Mobile Money menu or app and choose "Send money".</li>
-              <li>
-                Send <strong className="text-white">{formatPrice(total)}</strong> to{" "}
-                <strong className="text-white">{PAYMENT.momoNumber}</strong> ({PAYMENT.momoNetwork}).
-              </li>
-              <li>
-                Check that the recipient name shows <strong className="text-white">{PAYMENT.momoAccountName}</strong> before
-                confirming.
-              </li>
-              <li>Copy the transaction ID from your confirmation message and enter it below.</li>
-            </ol>
-            <p className="mt-4 text-xs text-white/50">Never share your Mobile Money PIN with anyone. We will never ask for it.</p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="transactionId">Mobile Money transaction ID *</Label>
-            <Input
-              id="transactionId"
-              required
-              placeholder="From your payment confirmation SMS"
-              value={transactionId}
-              onChange={(e) => setTransactionId(e.target.value)}
-            />
-          </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <button type="submit" disabled={busy} className={pillClass("solid", "lg", "w-full")}>
-            {busy ? "Submitting…" : "Submit order for confirmation"}
-          </button>
-        </form>
-      )}
 
       <button type="button" onClick={onBack} disabled={busy} className={pillClass("outline", "lg", "mt-6")}>
         Back to details
@@ -514,16 +448,13 @@ function PaymentStep({
 // ——— Confirmation ———
 
 function Confirmation({ placed }: { placed: Placed }) {
-  const paid = placed.method === "paystack";
   return (
     <div className="mx-auto max-w-2xl">
       <div className="rounded-2xl border bg-card p-6 text-center sm:p-10">
-        {paid ? <CheckCircle2Icon className="mx-auto size-12" /> : <ClockIcon className="mx-auto size-12" />}
-        <h2 className="mt-4 text-2xl font-light tracking-tight">{paid ? "Thank you, your order is placed" : "Order received"}</h2>
+        <CheckCircle2Icon className="mx-auto size-12" />
+        <h2 className="mt-4 text-2xl font-light tracking-tight">Thank you, your order is placed</h2>
         <p className="mt-3 text-sm text-muted-foreground">
-          {paid
-            ? `Your payment was received. A receipt has been sent to ${placed.details.email}.`
-            : "We'll check your Mobile Money payment and then confirm your order."}{" "}
+          Your payment was received. A receipt has been sent to {placed.details.email}.{" "}
           We'll contact you on {placed.details.phone} to arrange {placed.details.fulfilment === "delivery" ? "delivery" : "pickup"}.
         </p>
         <p className="text-xs font-medium mt-6 text-muted-foreground">Order reference</p>
@@ -547,7 +478,7 @@ function Confirmation({ placed }: { placed: Placed }) {
           ))}
         </ul>
         <div className="mt-4 flex justify-between border-t pt-4 font-medium">
-          <span>{paid ? "Paid" : "To be verified"}</span>
+          <span>Paid</span>
           <span>{formatPrice(placed.total)}</span>
         </div>
       </div>
@@ -635,43 +566,5 @@ function Summary({
         </div>
       )}
     </aside>
-  );
-}
-
-// A selectable card backed by a real radio input, so it works with the keyboard and screen readers.
-function Choice({
-  name,
-  checked,
-  onSelect,
-  icon,
-  title,
-  text,
-  badge,
-}: {
-  name: string;
-  checked: boolean;
-  onSelect: () => void;
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-  badge?: string;
-}) {
-  return (
-    <label
-      className={cn(
-        "relative flex cursor-pointer gap-3 rounded-2xl border bg-card p-4 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40",
-        checked ? "border-foreground ring-1 ring-foreground" : "hover:border-foreground/30",
-      )}
-    >
-      <input type="radio" name={name} checked={checked} onChange={onSelect} className="sr-only" />
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", checked ? "bg-foreground text-background" : "bg-muted")}>{icon}</span>
-      <span className="min-w-0">
-        <span className="flex flex-wrap items-center gap-2 font-medium">
-          {title}
-          {badge && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-normal">{badge}</span>}
-        </span>
-        <span className="mt-1 block text-xs text-muted-foreground">{text}</span>
-      </span>
-    </label>
   );
 }

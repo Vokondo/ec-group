@@ -164,7 +164,7 @@ export default function OfferingPage() {
               <div className="mt-5 space-y-2 text-sm leading-relaxed text-neutral-600">
                 <p>
                   {purchasable
-                    ? `Choose delivery or pickup at checkout. Pay by ${paystackEnabled ? "Mobile Money or card" : "Mobile Money"}.`
+                    ? `Choose delivery or pickup at checkout. ${paystackEnabled ? "Pay securely with Mobile Money or card." : "Online payment is coming soon."}`
                     : "We’ll contact you to confirm the details."}
                 </p>
                 <ul className="flex flex-wrap gap-x-4 gap-y-1 text-neutral-800">

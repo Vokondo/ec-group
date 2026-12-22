@@ -640,14 +640,10 @@ for (const o of CATALOG) {
 // Mobile Money payment details shown at checkout. Replace with the confirmed account.
 export const PAYMENT = {
   currency: "GHS",
-  // Online payments (Mobile Money and card) through Paystack. Set VITE_PAYSTACK_PUBLIC_KEY
+  // All shop orders are paid through Paystack (Mobile Money and card). Set VITE_PAYSTACK_PUBLIC_KEY
   // (pk_test_… or pk_live_…) in .env, or as a repository variable for the deployed site.
-  // Without it, checkout offers manual Mobile Money only.
+  // Without it, checkout asks buyers to contact the team to order.
   paystackPublicKey: (import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined) || undefined,
-  // Manual Mobile Money transfer, offered alongside Paystack.
-  momoNetwork: "MTN Mobile Money",
-  momoNumber: "024 039 9035",
-  momoAccountName: "Enock Chanimbe",
 };
 
 export const formatPrice = (amount: number) =>
